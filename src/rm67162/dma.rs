@@ -88,17 +88,24 @@ where
     // rm67162_qspi_init
     pub fn init(&mut self, delay: &mut impl embedded_hal::delay::DelayNs) -> Result<(), ()> {
         for _ in 0..1 {
-            self.send_cmd(0x11, &[])?; // sleep out
+            let mut buf = [0x55];
+            self.send_cmd(0x11, &buf[..0])?; // sleep out
             delay.delay_ms(120);
 
-            self.send_cmd(0x3A, &[0x55])?; // 16bit mode
+            buf[0] = 0x55;
+            self.send_cmd(0x3A, &buf)?; // 16bit mode
 
-            self.send_cmd(0x51, &[0x00])?; // write brightness
+            buf[0] = 0;
+            self.send_cmd(0x51, &buf)?; // write brightness
 
-            self.send_cmd(0x29, &[])?; // display on
+            self.send_cmd(0x29, &buf[..0])?; // display on
             delay.delay_ms(120);
 
-            self.send_cmd(0x51, &[0x20])?; // write brightness
+            buf[0] = 0x30;
+            self.send_cmd(0x51, &buf)?; // write brightness
+
+            buf[0] = 0x00;
+            self.send_cmd(0x35, &buf)?; // tearing effect line on
             info!("rm67162_qspi_init");
         }
 
