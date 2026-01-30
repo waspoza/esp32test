@@ -222,7 +222,7 @@ where
     //     self.cs.set_high().unwrap();
     //     Ok(())
     // }
-    pub unsafe fn fill_with_framebuffer(
+    pub unsafe fn _fill_with_framebuffer2(
         &mut self,
         raw_framebuffer: &[u8],
         fb_width: u16,
@@ -253,7 +253,7 @@ where
         Ok(())
     }
 
-    pub unsafe fn fill_with_framebuffer2<const W: usize, const H: usize, const N: usize>(
+    pub unsafe fn fill_with_framebuffer<const W: usize, const H: usize, const N: usize>(
         &mut self,
         fb: &Framebuffer<Rgb565, RawU16, BigEndian, W, H, N>,
     ) -> Result<(), ()> {
@@ -264,18 +264,18 @@ where
         let raw_framebuffer = fb.data();
 
         self.set_address(0, 0, width - 1, height - 1)?;
-        let row_bytes = width * 2;
+
+        let mut first_send = true;
         self.cs.set_low().unwrap();
 
-        let mut first = true;
+        let stride = width as usize * 2;
 
-        for y in 0..height {
-            let start = (y * row_bytes) as usize;
-            let end = start + row_bytes as usize;
-            let txbuf =
-                StaticReadBuffer::new(raw_framebuffer[start..end].as_ptr(), row_bytes.into());
-            self.dma_send_colors(txbuf, first)?;
-            first = false;
+        for row in raw_framebuffer.chunks_exact(stride) {
+            for chunk in row.chunks(BUFFER_SIZE) {
+                let txbuf = StaticReadBuffer::new(chunk.as_ptr(), chunk.len());
+                self.dma_send_colors(txbuf, first_send)?;
+                first_send = false;
+            }
         }
 
         self.cs.set_high().unwrap();

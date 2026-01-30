@@ -202,20 +202,21 @@ fn main() -> ! {
         .draw(&mut display)
         .unwrap();
     unsafe {
-        display.fill_with_framebuffer2(&fb).unwrap();
+        display.fill_with_framebuffer(&fb).unwrap();
     }
     loop {
         for frame in gif.frames() {
             frame.draw(&mut fb.translated(Point::new(0, 30))).unwrap();
             // println!("draw frame {:?}", frame);
             unsafe {
-                display
-                    .fill_with_framebuffer(
-                        fb.data(),
-                        fb.size().width as u16,
-                        fb.size().height as u16,
-                    )
-                    .unwrap();
+                // display
+                //     .fill_with_framebuffer(
+                //         fb.data(),
+                //         fb.size().width as u16,
+                //         fb.size().height as u16,
+                //     )
+                //     .unwrap();
+                display.fill_with_framebuffer(&fb).unwrap();
             }
             // led.toggle().unwrap();
         }
