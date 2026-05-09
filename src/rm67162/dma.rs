@@ -122,7 +122,7 @@ where
             0x2b,
             &[(y1 >> 8) as u8, (y1 & 0xFF) as u8, (y2 >> 8) as u8, (y2 & 0xFF) as u8],
         )?;
-        self.send_cmd(0x2c, &[])?;
+        self.send_cmd(0x2c, unsafe { &DMA_BUFFER[..0] })?;
         Ok(())
     }
 
